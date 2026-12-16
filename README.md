@@ -1,6 +1,6 @@
 # Laravel Pakistan Rules
 
-[![Latest version](https://img.shields.io/badge/version-1.0.0-00a67d?style=flat-square)](CHANGELOG.md)
+[![Latest version](https://img.shields.io/badge/version-1.0.1-00a67d?style=flat-square)](CHANGELOG.md)
 [![Laravel 12 | 13](https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
 [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00dca0?style=flat-square)](LICENSE)
@@ -31,8 +31,11 @@ $request->validate([
 ## Installation
 
 ```bash
-composer require asimcreative/laravel-pakistan-rules
+composer config repositories.laravel-pakistan-rules vcs https://github.com/asimcreative/laravel-pakistan-rules
+composer require asimcreative/laravel-pakistan-rules:^1.0
 ```
+
+Not on Packagist yet, so Composer installs it straight from GitHub.
 
 The service provider is auto-discovered. There is nothing to configure.
 
@@ -182,7 +185,7 @@ php artisan vendor:publish --tag=pakistan-rules-translations
 | **CNIC** | 13 digits, first digit 1–9. Dashes are optional, but if used they must be in both standard places (`XXXXX-XXXXXXX-X`). Spaces inside the number are rejected. |
 | **Mobile** | After removing spaces, dashes, brackets and dots: a `0`, `92`, `+92` or `0092` prefix, then `3` and nine more digits. Landlines are rejected. The number's network is not checked, because numbers can be ported between networks. |
 | **IBAN** | `PK`, 2 check digits, a 4-letter bank code and 16 digits (24 characters). Spaces and lowercase are allowed. Check digits are verified with the ISO 13616 mod-97 algorithm, which catches typos. |
-| **NTN** | 7 digits and a check digit, with an optional dash: `1234567-8`. Use `Ntn::make()->orCnic()` to also accept a CNIC. |
+| **NTN** | 7 digits and one more digit, with an optional dash: `1234567-8`. Only the format is checked; the last digit is not verified as a check digit. Use `Ntn::make()->orCnic()` to also accept a CNIC. |
 | **Postal code** | 5 digits, not starting with 0. |
 
 These are **format** checks. They tell you the input is well-formed, not that the CNIC, account or tax number exists. Use NADRA, your bank or FBR services when you need that.
