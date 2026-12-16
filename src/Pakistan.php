@@ -166,7 +166,11 @@ final class Pakistan
     |--------------------------------------------------------------------------
     */
 
-    /** A company/AOP NTN: 7 digits and a check digit, written as 1234567-8. */
+    /**
+     * A company/AOP NTN: 7 digits and one more digit, written as 1234567-8.
+     * Only the format is checked: the last digit is not verified against the
+     * first seven.
+     */
     public static function isValidNtn(mixed $value): bool
     {
         if (! self::isScalarString($value)) {
