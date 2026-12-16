@@ -167,6 +167,14 @@ final class PakistanTest extends TestCase
         $this->assertFalse(Pakistan::isValidNtn('ABCDEFG-H'));
     }
 
+    public function test_ntn_check_is_format_only(): void
+    {
+        // The last digit is not verified as a check digit: any digit is accepted.
+        foreach (range(0, 9) as $digit) {
+            $this->assertTrue(Pakistan::isValidNtn('1234567-'.$digit));
+        }
+    }
+
     public function test_it_validates_postal_codes(): void
     {
         $this->assertTrue(Pakistan::isValidPostalCode('74200'));

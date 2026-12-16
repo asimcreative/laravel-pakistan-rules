@@ -2,6 +2,14 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-16
+
+### Fixed
+- The NTN docblock and README described the eighth digit as a check digit. Only the format is checked (7 digits, optional dash, one more digit); the wording now says so, and a test pins that behaviour.
+
+### Changed
+- README: install from GitHub through a Composer VCS repository (the package is not on Packagist yet); version badge updated to 1.0.1.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
