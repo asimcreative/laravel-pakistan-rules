@@ -1,0 +1,209 @@
+# Laravel Pakistan Rules
+
+[![Latest version](https://img.shields.io/badge/version-1.0.0-00a67d?style=flat-square)](CHANGELOG.md)
+[![Laravel 12 | 13](https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00dca0?style=flat-square)](LICENSE)
+
+Laravel validation rules and helpers for Pakistani data: **CNIC, mobile numbers, IBAN, NTN and postal codes**. Messages are included in English and Urdu.
+
+Almost every Pakistani app needs these checks, and most projects end up copying the same half-right regex from one controller to the next. This package does them properly, in one place, with tests:
+
+```php
+$request->validate([
+    'cnic'  => ['required', 'cnic'],
+    'phone' => ['required', 'pk_mobile'],
+    'iban'  => ['nullable', 'pk_iban'],
+]);
+```
+
+## Contents
+
+- [Installation](#installation)
+- [Rules at a glance](#rules-at-a-glance)
+- [Usage](#usage)
+- [Helpers: normalise and format](#helpers-normalise-and-format)
+- [Messages and Urdu translations](#messages-and-urdu-translations)
+- [What exactly is validated](#what-exactly-is-validated)
+- [Testing](#testing)
+- [License](#license)
+
+## Installation
+
+```bash
+composer require asimcreative/laravel-pakistan-rules
+```
+
+The service provider is auto-discovered. There is nothing to configure.
+
+**Requirements:** PHP 8.2+, Laravel 12 or 13.
+
+## Rules at a glance
+
+| Data | String rule | Rule object | Accepts |
+| :--- | :--- | :--- | :--- |
+| CNIC | `cnic` | `new Cnic()` | `35202-1234567-1`, `3520212345671` |
+| Mobile number | `pk_mobile` | `PakistaniMobile::make()` | `0300-1234567`, `03001234567`, `+92 300 1234567`, `923001234567`, `00923001234567` |
+| IBAN | `pk_iban` | `PakistaniIban::make()` | `PK36SCBL0000001123456702`, `PK36 SCBL 0000 0011 2345 6702` (checksum verified) |
+| NTN | `ntn` | `Ntn::make()` | `1234567-8`, `12345678` |
+| Postal code | `pk_postal_code` | `PakistaniPostalCode::make()` | `74200`, `44000` |
+
+## Usage
+
+### String rules
+
+```php
+use Illuminate\Http\Request;
+
+public function store(Request $request)
+{
+    $data = $request->validate([
+        'name'        => ['required', 'string', 'max:100'],
+        'cnic'        => ['required', 'cnic'],
+        'phone'       => ['required', 'pk_mobile'],
+        'iban'        => ['nullable', 'pk_iban'],
+        'ntn'         => ['nullable', 'ntn'],
+        'postal_code' => ['nullable', 'pk_postal_code'],
+    ]);
+}
+```
+
+### Rule objects (with options)
+
+```php
+use AsimCreative\PakistanRules\Rules\Cnic;
+use AsimCreative\PakistanRules\Rules\Ntn;
+use AsimCreative\PakistanRules\Rules\PakistaniIban;
+use AsimCreative\PakistanRules\Rules\PakistaniMobile;
+
+$request->validate([
+    'cnic'  => ['required', new Cnic()],
+
+    // API clients must send +923001234567 exactly
+    'phone' => ['required', PakistaniMobile::make()->e164()],
+
+    // Only accept accounts from these banks (4-letter IBAN bank codes)
+    'iban'  => ['required', PakistaniIban::make()->banks(['MEZN', 'HABB'])],
+
+    // Companies have an NTN; individuals registered with FBR use their CNIC
+    'tax_number' => ['required', Ntn::make()->orCnic()],
+]);
+```
+
+### In a Form Request
+
+```php
+use AsimCreative\PakistanRules\Rules\PakistaniMobile;
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreCustomerRequest extends FormRequest
+{
+    public function rules(): array
+    {
+        return [
+            'cnic'  => ['required', 'cnic', 'unique:customers,cnic'],
+            'phone' => ['required', PakistaniMobile::make()],
+        ];
+    }
+}
+```
+
+## Helpers: normalise and format
+
+Validation tells you the input is right. You still want to **store it one way**, whatever the user typed. `AsimCreative\PakistanRules\Pakistan` has framework-free helpers for that. Every method accepts untrusted input and returns `null` instead of throwing.
+
+```php
+use AsimCreative\PakistanRules\Pakistan;
+
+// CNIC
+Pakistan::formatCnic('3520212345671');        // "35202-1234567-1"
+Pakistan::normalizeCnic('35202-1234567-1');   // "3520212345671"
+Pakistan::cnicGender('35202-1234567-1');      // "male" (odd last digit; even = "female")
+
+// Mobile numbers
+Pakistan::normalizeMobile('0300-1234567');                               // "+923001234567"
+Pakistan::formatMobile('+923001234567', Pakistan::MOBILE_LOCAL);         // "0300-1234567"
+Pakistan::formatMobile('03001234567', Pakistan::MOBILE_INTERNATIONAL);   // "+92 300 1234567"
+
+// IBAN
+Pakistan::formatIban('pk36scbl0000001123456702');  // "PK36 SCBL 0000 0011 2345 6702"
+Pakistan::normalizeIban('PK36 SCBL 0000 0011 2345 6702'); // "PK36SCBL0000001123456702"
+Pakistan::ibanBankCode('PK36SCBL0000001123456702');       // "SCBL"
+
+// Plain checks
+Pakistan::isValidCnic($value);
+Pakistan::isValidMobile($value);
+Pakistan::isValidIban($value);
+Pakistan::isValidNtn($value);
+Pakistan::isValidPostalCode($value);
+```
+
+A common pattern is to normalise in the Form Request, so the database only ever sees one format:
+
+```php
+protected function passedValidation(): void
+{
+    $this->merge([
+        'cnic'  => Pakistan::normalizeCnic($this->cnic),
+        'phone' => Pakistan::normalizeMobile($this->phone),
+    ]);
+}
+```
+
+## Messages and Urdu translations
+
+Messages ship in English (`en`) and Urdu (`ur`) and follow your app's locale:
+
+| Locale | Example |
+| :--- | :--- |
+| `en` | The phone must be a valid Pakistani mobile number, for example 0300-1234567. |
+| `ur` | phone درست پاکستانی موبائل نمبر ہونا چاہیے، مثلاً 0300-1234567۔ |
+
+Your own messages always win. Use any of the usual Laravel ways:
+
+```php
+// Per request
+$request->validate(['cnic' => 'cnic'], ['cnic.cnic' => 'Please enter your 13-digit CNIC.']);
+
+// App-wide, in lang/en/validation.php
+'cnic' => 'Please enter your 13-digit CNIC.',
+```
+
+To edit the package's own translations, or add another language, publish them:
+
+```bash
+php artisan vendor:publish --tag=pakistan-rules-translations
+```
+
+## What exactly is validated
+
+| Data | Rule |
+| :--- | :--- |
+| **CNIC** | 13 digits, first digit 1–9. Dashes are optional, but if used they must be in both standard places (`XXXXX-XXXXXXX-X`). Spaces inside the number are rejected. |
+| **Mobile** | After removing spaces, dashes, brackets and dots: a `0`, `92`, `+92` or `0092` prefix, then `3` and nine more digits. Landlines are rejected. The number's network is not checked, because numbers can be ported between networks. |
+| **IBAN** | `PK`, 2 check digits, a 4-letter bank code and 16 digits (24 characters). Spaces and lowercase are allowed. Check digits are verified with the ISO 13616 mod-97 algorithm, which catches typos. |
+| **NTN** | 7 digits and a check digit, with an optional dash: `1234567-8`. Use `Ntn::make()->orCnic()` to also accept a CNIC. |
+| **Postal code** | 5 digits, not starting with 0. |
+
+These are **format** checks. They tell you the input is well-formed, not that the CNIC, account or tax number exists. Use NADRA, your bank or FBR services when you need that.
+
+## Testing
+
+```bash
+composer install
+composer test
+```
+
+Tests run against Laravel 12 and 13.
+
+## Related
+
+- [**pakistan-validators**](https://github.com/asimcreative/pakistan-validators): the same checks for JavaScript and TypeScript, for your frontend forms.
+
+## Contributing
+
+Issues and pull requests are welcome. Please include a test for any change in behaviour.
+
+## License
+
+Released under the [MIT License](LICENSE). Made in Karachi by [Muhammad Asim Saleem](https://www.asimsaleem.dev).

@@ -1,0 +1,179 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AsimCreative\PakistanRules\Tests\Unit;
+
+use AsimCreative\PakistanRules\Pakistan;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class PakistanTest extends TestCase
+{
+    // ---------------------------------------------------------------- CNIC
+
+    #[DataProvider('validCnics')]
+    public function test_it_accepts_valid_cnics(mixed $cnic): void
+    {
+        $this->assertTrue(Pakistan::isValidCnic($cnic));
+    }
+
+    public static function validCnics(): array
+    {
+        return [
+            'with dashes' => ['35202-1234567-1'],
+            'without dashes' => ['3520212345671'],
+            'surrounding spaces' => ['  42101-1234567-2  '],
+            'integer' => [3520212345671],
+        ];
+    }
+
+    #[DataProvider('invalidCnics')]
+    public function test_it_rejects_invalid_cnics(mixed $cnic): void
+    {
+        $this->assertFalse(Pakistan::isValidCnic($cnic));
+    }
+
+    public static function invalidCnics(): array
+    {
+        return [
+            'too short' => ['35202-123456-1'],
+            'too long' => ['35202-12345678-1'],
+            'only one dash' => ['35202-12345671'],
+            'misplaced dashes' => ['3520-21234567-1'],
+            'letters' => ['3520A-1234567-1'],
+            'starts with zero' => ['05202-1234567-1'],
+            'spaces inside' => ['35202 1234567 1'],
+            'empty' => [''],
+            'null' => [null],
+            'array' => [['35202-1234567-1']],
+            'float' => [3520212345671.0],
+        ];
+    }
+
+    public function test_it_formats_and_normalizes_cnics(): void
+    {
+        $this->assertSame('35202-1234567-1', Pakistan::formatCnic('3520212345671'));
+        $this->assertSame('3520212345671', Pakistan::normalizeCnic('35202-1234567-1'));
+        $this->assertNull(Pakistan::formatCnic('invalid'));
+        $this->assertNull(Pakistan::normalizeCnic('invalid'));
+    }
+
+    public function test_it_reads_gender_from_the_last_digit(): void
+    {
+        $this->assertSame('male', Pakistan::cnicGender('35202-1234567-1'));
+        $this->assertSame('female', Pakistan::cnicGender('35202-1234567-4'));
+        $this->assertSame('female', Pakistan::cnicGender('35202-1234567-0'));
+        $this->assertNull(Pakistan::cnicGender('nope'));
+    }
+
+    // -------------------------------------------------------------- Mobile
+
+    #[DataProvider('validMobiles')]
+    public function test_it_normalizes_valid_mobiles(string $input): void
+    {
+        $this->assertSame('+923001234567', Pakistan::normalizeMobile($input));
+        $this->assertTrue(Pakistan::isValidMobile($input));
+    }
+
+    public static function validMobiles(): array
+    {
+        return [
+            'local' => ['03001234567'],
+            'local with dash' => ['0300-1234567'],
+            'local with space' => ['0300 1234567'],
+            'e164' => ['+923001234567'],
+            'e164 with spaces' => ['+92 300 1234567'],
+            'country code without plus' => ['923001234567'],
+            'international prefix' => ['00923001234567'],
+            'brackets and dots' => ['(0300) 123.4567'],
+        ];
+    }
+
+    #[DataProvider('invalidMobiles')]
+    public function test_it_rejects_invalid_mobiles(mixed $input): void
+    {
+        $this->assertNull(Pakistan::normalizeMobile($input));
+        $this->assertFalse(Pakistan::isValidMobile($input));
+    }
+
+    public static function invalidMobiles(): array
+    {
+        return [
+            'landline' => ['021-35123456'],
+            'too short' => ['0300123456'],
+            'too long' => ['030012345678'],
+            'not a 3 after the prefix' => ['04001234567'],
+            'other country' => ['+913001234567'],
+            'letters' => ['0300-ABCDEFG'],
+            'null' => [null],
+            'integer loses leading zero' => [3001234567],
+        ];
+    }
+
+    public function test_it_formats_mobiles_in_every_style(): void
+    {
+        $this->assertSame('+923001234567', Pakistan::formatMobile('0300-1234567'));
+        $this->assertSame('0300-1234567', Pakistan::formatMobile('+923001234567', Pakistan::MOBILE_LOCAL));
+        $this->assertSame('+92 300 1234567', Pakistan::formatMobile('03001234567', Pakistan::MOBILE_INTERNATIONAL));
+        $this->assertNull(Pakistan::formatMobile('12345'));
+    }
+
+    // ---------------------------------------------------------------- IBAN
+
+    public function test_it_accepts_valid_ibans_in_any_spacing_or_case(): void
+    {
+        $this->assertTrue(Pakistan::isValidIban('PK36SCBL0000001123456702'));
+        $this->assertTrue(Pakistan::isValidIban('PK36 SCBL 0000 0011 2345 6702'));
+        $this->assertTrue(Pakistan::isValidIban('pk36scbl0000001123456702'));
+    }
+
+    #[DataProvider('invalidIbans')]
+    public function test_it_rejects_invalid_ibans(mixed $iban): void
+    {
+        $this->assertFalse(Pakistan::isValidIban($iban));
+    }
+
+    public static function invalidIbans(): array
+    {
+        return [
+            'wrong check digits' => ['PK37SCBL0000001123456702'],
+            'changed account digit' => ['PK36SCBL0000001123456703'],
+            'other country' => ['GB82WEST12345698765432'],
+            'too short' => ['PK36SCBL000000112345670'],
+            'digits in bank code' => ['PK36SCB10000001123456702'],
+            'null' => [null],
+            'integer' => [123],
+        ];
+    }
+
+    public function test_it_formats_ibans_and_reads_the_bank_code(): void
+    {
+        $this->assertSame('PK36 SCBL 0000 0011 2345 6702', Pakistan::formatIban('pk36scbl0000001123456702'));
+        $this->assertSame('PK36SCBL0000001123456702', Pakistan::normalizeIban('PK36 SCBL 0000 0011 2345 6702'));
+        $this->assertSame('SCBL', Pakistan::ibanBankCode('PK36SCBL0000001123456702'));
+        $this->assertNull(Pakistan::ibanBankCode('PK37SCBL0000001123456702'));
+    }
+
+    // ------------------------------------------------------ NTN and postal
+
+    public function test_it_validates_ntns(): void
+    {
+        $this->assertTrue(Pakistan::isValidNtn('1234567-8'));
+        $this->assertTrue(Pakistan::isValidNtn('12345678'));
+        $this->assertTrue(Pakistan::isValidNtn(12345678));
+        $this->assertFalse(Pakistan::isValidNtn('123456-7'));
+        $this->assertFalse(Pakistan::isValidNtn('1234567-89'));
+        $this->assertFalse(Pakistan::isValidNtn('ABCDEFG-H'));
+    }
+
+    public function test_it_validates_postal_codes(): void
+    {
+        $this->assertTrue(Pakistan::isValidPostalCode('74200'));
+        $this->assertTrue(Pakistan::isValidPostalCode(44000));
+        $this->assertFalse(Pakistan::isValidPostalCode('7420'));
+        $this->assertFalse(Pakistan::isValidPostalCode('742000'));
+        $this->assertFalse(Pakistan::isValidPostalCode('04200'));
+        $this->assertFalse(Pakistan::isValidPostalCode('74A00'));
+    }
+}

@@ -1,0 +1,231 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AsimCreative\PakistanRules;
+
+/**
+ * Framework-free helpers for validating, normalising and formatting
+ * Pakistani identifiers. Every method accepts untrusted input and never throws.
+ */
+final class Pakistan
+{
+    public const MOBILE_E164 = 'e164';          // +923001234567
+
+    public const MOBILE_LOCAL = 'local';        // 0300-1234567
+
+    public const MOBILE_INTERNATIONAL = 'international'; // +92 300 1234567
+
+    /*
+    |--------------------------------------------------------------------------
+    | CNIC (Computerised National Identity Card)
+    |--------------------------------------------------------------------------
+    | 13 digits, written as XXXXX-XXXXXXX-X. Dashes are optional, but when
+    | used they must sit in both standard positions.
+    */
+
+    public static function isValidCnic(mixed $value): bool
+    {
+        if (! self::isScalarString($value)) {
+            return false;
+        }
+
+        return preg_match('/^[1-9]\d{4}(-?)\d{7}\1\d$/', trim((string) $value)) === 1;
+    }
+
+    /** Returns the CNIC as XXXXX-XXXXXXX-X, or null when it is not valid. */
+    public static function formatCnic(mixed $value): ?string
+    {
+        if (! self::isValidCnic($value)) {
+            return null;
+        }
+
+        $digits = self::digits((string) $value);
+
+        return substr($digits, 0, 5).'-'.substr($digits, 5, 7).'-'.substr($digits, 12, 1);
+    }
+
+    /** Returns the 13 CNIC digits without dashes, or null when it is not valid. */
+    public static function normalizeCnic(mixed $value): ?string
+    {
+        return self::isValidCnic($value) ? self::digits((string) $value) : null;
+    }
+
+    /**
+     * NADRA encodes gender in the last digit: odd for male, even for female.
+     * Returns 'male', 'female' or null when the CNIC is not valid.
+     */
+    public static function cnicGender(mixed $value): ?string
+    {
+        $digits = self::normalizeCnic($value);
+
+        if ($digits === null) {
+            return null;
+        }
+
+        return ((int) substr($digits, -1)) % 2 === 1 ? 'male' : 'female';
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mobile numbers
+    |--------------------------------------------------------------------------
+    | Accepts the ways people actually type them: 03001234567, 0300-1234567,
+    | 0300 1234567, +92 300 1234567, 923001234567 and 00923001234567.
+    */
+
+    /** Returns the number in E.164 form (+923001234567), or null when it is not valid. */
+    public static function normalizeMobile(mixed $value): ?string
+    {
+        if (! self::isScalarString($value)) {
+            return null;
+        }
+
+        $compact = preg_replace('/[\s\-().]+/', '', trim((string) $value));
+
+        if ($compact === null || preg_match('/^(?:\+92|0092|92|0)(3\d{9})$/', $compact, $m) !== 1) {
+            return null;
+        }
+
+        return '+92'.$m[1];
+    }
+
+    public static function isValidMobile(mixed $value): bool
+    {
+        return self::normalizeMobile($value) !== null;
+    }
+
+    /**
+     * Formats a valid mobile number in one of the MOBILE_* styles.
+     * Returns null when the number is not valid.
+     */
+    public static function formatMobile(mixed $value, string $style = self::MOBILE_E164): ?string
+    {
+        $e164 = self::normalizeMobile($value);
+
+        if ($e164 === null) {
+            return null;
+        }
+
+        $national = substr($e164, 3); // 3001234567
+
+        return match ($style) {
+            self::MOBILE_LOCAL => '0'.substr($national, 0, 3).'-'.substr($national, 3),
+            self::MOBILE_INTERNATIONAL => '+92 '.substr($national, 0, 3).' '.substr($national, 3),
+            default => $e164,
+        };
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | IBAN
+    |--------------------------------------------------------------------------
+    | Pakistani IBANs are 24 characters: PK, 2 check digits, a 4-letter bank
+    | code and a 16-digit account number. The check digits are verified
+    | with the ISO 13616 mod-97 algorithm.
+    */
+
+    public static function isValidIban(mixed $value): bool
+    {
+        $iban = self::compactIban($value);
+
+        if ($iban === null || preg_match('/^PK\d{2}[A-Z]{4}\d{16}$/', $iban) !== 1) {
+            return false;
+        }
+
+        return self::ibanChecksum($iban) === 1;
+    }
+
+    /** Returns the IBAN in groups of four (PK36 SCBL 0000 ...), or null when it is not valid. */
+    public static function formatIban(mixed $value): ?string
+    {
+        if (! self::isValidIban($value)) {
+            return null;
+        }
+
+        return implode(' ', str_split((string) self::compactIban($value), 4));
+    }
+
+    /** Returns the IBAN uppercased without spaces, or null when it is not valid. */
+    public static function normalizeIban(mixed $value): ?string
+    {
+        return self::isValidIban($value) ? self::compactIban($value) : null;
+    }
+
+    /** Returns the 4-letter bank code (for example SCBL), or null when the IBAN is not valid. */
+    public static function ibanBankCode(mixed $value): ?string
+    {
+        $iban = self::normalizeIban($value);
+
+        return $iban === null ? null : substr($iban, 4, 4);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | NTN (National Tax Number) and postal codes
+    |--------------------------------------------------------------------------
+    */
+
+    /** A company/AOP NTN: 7 digits and a check digit, written as 1234567-8. */
+    public static function isValidNtn(mixed $value): bool
+    {
+        if (! self::isScalarString($value)) {
+            return false;
+        }
+
+        return preg_match('/^\d{7}-?\d$/', trim((string) $value)) === 1;
+    }
+
+    /** Pakistan Post codes are 5 digits, for example 74200 (Karachi) or 44000 (Islamabad). */
+    public static function isValidPostalCode(mixed $value): bool
+    {
+        if (! self::isScalarString($value)) {
+            return false;
+        }
+
+        return preg_match('/^[1-9]\d{4}$/', trim((string) $value)) === 1;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Internals
+    |--------------------------------------------------------------------------
+    */
+
+    private static function isScalarString(mixed $value): bool
+    {
+        return is_string($value) || is_int($value);
+    }
+
+    private static function digits(string $value): string
+    {
+        return (string) preg_replace('/\D+/', '', $value);
+    }
+
+    private static function compactIban(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        return strtoupper((string) preg_replace('/\s+/', '', $value));
+    }
+
+    /** ISO 13616 mod-97, computed in chunks so it never overflows an integer. */
+    private static function ibanChecksum(string $iban): int
+    {
+        $rearranged = substr($iban, 4).substr($iban, 0, 4);
+
+        $numeric = '';
+        foreach (str_split($rearranged) as $char) {
+            $numeric .= ctype_alpha($char) ? (string) (ord($char) - 55) : $char;
+        }
+
+        $remainder = 0;
+        foreach (str_split($numeric, 7) as $chunk) {
+            $remainder = (int) ($remainder.$chunk) % 97;
+        }
+
+        return $remainder;
+    }
+}
