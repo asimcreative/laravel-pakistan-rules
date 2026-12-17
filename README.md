@@ -1,13 +1,12 @@
-# Laravel Pakistan Rules
+# Laravel Pakistan Rules: CNIC, mobile number, IBAN and NTN validation for Laravel
 
-[![CI](https://github.com/asimcreative/laravel-pakistan-rules/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-pakistan-rules/actions/workflows/ci.yml)
-[![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-pakistan-rules.svg)](https://packagist.org/packages/asimcreative/laravel-pakistan-rules)
-[![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-pakistan-rules.svg)](https://packagist.org/packages/asimcreative/laravel-pakistan-rules)
-[![Laravel 12 | 13](https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
-[![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
-[![License: MIT](https://img.shields.io/badge/License-MIT-00dca0?style=flat-square)](LICENSE)
+Laravel Pakistan Rules is a free, open-source validation package for Laravel 12 and 13 that checks Pakistani data (CNIC, mobile numbers, IBAN with checksum, NTN and postal codes) and normalises and formats it, with error messages in English and Urdu. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
-Laravel validation rules and helpers for Pakistani data: **CNIC, mobile numbers, IBAN, NTN and postal codes**. Messages are included in English and Urdu.
+[![CI](https://github.com/asimcreative/laravel-pakistan-rules/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-pakistan-rules/actions/workflows/ci.yml) [![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-pakistan-rules.svg)](https://packagist.org/packages/asimcreative/laravel-pakistan-rules) [![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-pakistan-rules.svg)](https://packagist.org/packages/asimcreative/laravel-pakistan-rules) [![Laravel 12 | 13](https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com) [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net) [![License: MIT](https://img.shields.io/badge/License-MIT-00dca0?style=flat-square)](LICENSE)
+
+```bash
+composer require asimcreative/laravel-pakistan-rules
+```
 
 Almost every Pakistani app needs these checks, and most projects end up copying the same half-right regex from one controller to the next. This package does them properly, in one place, with tests:
 
@@ -19,7 +18,19 @@ $request->validate([
 ]);
 ```
 
+## Features
+
+- String rules `cnic`, `pk_mobile`, `pk_iban`, `ntn` and `pk_postal_code`, plus rule objects with options
+- Mobile numbers in local or international form (`0300-1234567`, `+92 300 1234567`), with an option to require E.164
+- IBAN check digits verified with the ISO 13616 mod-97 algorithm, and an optional bank allowlist
+- NTN rule that can also accept a CNIC for individuals
+- Framework-free `Pakistan` helpers to normalise and format CNIC, mobile numbers and IBAN for storage
+- Validation messages in English and Urdu that follow your app's locale
+- Nothing to configure; Laravel 12 and 13, PHP 8.2+
+
 ## Contents
+
+- [Features](#features)
 
 - [Installation](#installation)
 - [Rules at a glance](#rules-at-a-glance)
@@ -27,6 +38,7 @@ $request->validate([
 - [Helpers: normalise and format](#helpers-normalise-and-format)
 - [Messages and Urdu translations](#messages-and-urdu-translations)
 - [What exactly is validated](#what-exactly-is-validated)
+- [FAQ](#faq)
 - [Testing](#testing)
 - [License](#license)
 
@@ -188,6 +200,32 @@ php artisan vendor:publish --tag=pakistan-rules-translations
 | **Postal code** | 5 digits, not starting with 0. |
 
 These are **format** checks. They tell you the input is well-formed, not that the CNIC, account or tax number exists. Use NADRA, your bank or FBR services when you need that.
+
+## FAQ
+
+### Is Laravel Pakistan Rules free?
+
+Yes. It is open source under the MIT License and installs from Packagist with `composer require asimcreative/laravel-pakistan-rules`. The service provider is auto-discovered and there is nothing to configure.
+
+### Which Laravel and PHP versions are supported?
+
+Laravel 12 and 13 on PHP 8.2 or newer. CI runs the tests on PHP 8.2, 8.3 and 8.4 with Laravel 12, on PHP 8.3 and 8.4 with Laravel 13, and once with the lowest allowed dependency versions.
+
+### How do I validate a Pakistani CNIC in Laravel?
+
+Add the `cnic` rule (or `new Cnic()`): `$request->validate(['cnic' => ['required', 'cnic']])`. It accepts `35202-1234567-1` and `3520212345671`, and `Pakistan::normalizeCnic()` turns either form into 13 digits for storage.
+
+### Does it check that a CNIC, IBAN or NTN really exists?
+
+No. These are format checks (plus the IBAN checksum), so they tell you the input is well-formed, not that the number is registered. Use NADRA, your bank or FBR services when you need that.
+
+### Does the mobile rule check the network (Jazz, Zong, Telenor, Ufone)?
+
+No. Numbers can be ported between networks, so the rule only checks the format: a `0`, `92`, `+92` or `0092` prefix, then `3` and nine more digits. Landlines are rejected.
+
+### Is there a JavaScript version for frontend forms?
+
+Yes. [pakistan-validators](https://github.com/asimcreative/pakistan-validators) has the same checks for JavaScript and TypeScript.
 
 ## Testing
 
