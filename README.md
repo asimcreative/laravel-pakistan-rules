@@ -1,11 +1,6 @@
 # Laravel Pakistan Rules
 
-[![CI](https://github.com/asimcreative/laravel-pakistan-rules/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-pakistan-rules/actions/workflows/ci.yml)
-[![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-pakistan-rules.svg)](https://packagist.org/packages/asimcreative/laravel-pakistan-rules)
-[![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-pakistan-rules.svg)](https://packagist.org/packages/asimcreative/laravel-pakistan-rules)
-[![Laravel 12 | 13](https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
-[![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
-[![License: MIT](https://img.shields.io/badge/License-MIT-00dca0?style=flat-square)](LICENSE)
+[![CI](https://github.com/asimcreative/laravel-pakistan-rules/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/laravel-pakistan-rules/actions/workflows/ci.yml) [![Latest Version](https://img.shields.io/packagist/v/asimcreative/laravel-pakistan-rules.svg)](https://packagist.org/packages/asimcreative/laravel-pakistan-rules) [![Total Downloads](https://img.shields.io/packagist/dt/asimcreative/laravel-pakistan-rules.svg)](https://packagist.org/packages/asimcreative/laravel-pakistan-rules) [![Laravel 12 | 13](https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com) [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net) [![License: MIT](https://img.shields.io/badge/License-MIT-00dca0?style=flat-square)](LICENSE)
 
 Laravel validation rules and helpers for Pakistani data: **CNIC, mobile numbers, IBAN, NTN and postal codes**. Messages are included in English and Urdu.
 
