@@ -71,7 +71,8 @@ final class Pakistan
     | Mobile numbers
     |--------------------------------------------------------------------------
     | Accepts the ways people actually type them: 03001234567, 0300-1234567,
-    | 0300 1234567, +92 300 1234567, 923001234567 and 00923001234567.
+    | 0300 1234567, +92 300 1234567, 923001234567, 00923001234567 and, after
+    | a country code, the trunk zero in brackets: +92 (0)300 1234567.
     */
 
     /** Returns the number in E.164 form (+923001234567), or null when it is not valid. */
@@ -81,9 +82,14 @@ final class Pakistan
             return null;
         }
 
-        $compact = preg_replace('/[\s\-().]+/', '', trim((string) $value));
+        $compact = preg_replace('/[\s\-.]+/', '', trim((string) $value));
 
-        if ($compact === null || preg_match('/^(?:\+92|0092|92|0)(3\d{9})$/', $compact, $m) !== 1) {
+        // "+92 (0)300 1234567": the bracketed trunk zero is dropped when
+        // dialling from abroad, so remove it after a country code.
+        $compact = preg_replace('/^(\+92|0092|92)\(0\)/', '$1', (string) $compact);
+        $compact = str_replace(['(', ')'], '', (string) $compact);
+
+        if (preg_match('/^(?:\+92|0092|92|0)(3\d{9})$/', $compact, $m) !== 1) {
             return null;
         }
 
