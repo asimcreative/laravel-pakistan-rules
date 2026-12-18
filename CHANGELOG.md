@@ -2,6 +2,11 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+- Mobile numbers written with the trunk zero in brackets after the country code, such as `+92 (0)300 1234567`, are now accepted and normalised to `+923001234567`. Before, they were rejected. Without brackets (`+9203001234567`) the number is still rejected.
+
 ## [1.0.1] - 2026-12-16
 
 ### Fixed

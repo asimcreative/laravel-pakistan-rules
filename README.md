@@ -57,7 +57,7 @@ The service provider is auto-discovered. There is nothing to configure.
 | Data | String rule | Rule object | Accepts |
 | :--- | :--- | :--- | :--- |
 | CNIC | `cnic` | `new Cnic()` | `35202-1234567-1`, `3520212345671` |
-| Mobile number | `pk_mobile` | `PakistaniMobile::make()` | `0300-1234567`, `03001234567`, `+92 300 1234567`, `923001234567`, `00923001234567` |
+| Mobile number | `pk_mobile` | `PakistaniMobile::make()` | `0300-1234567`, `03001234567`, `+92 300 1234567`, `923001234567`, `00923001234567`, `+92 (0)300 1234567` |
 | IBAN | `pk_iban` | `PakistaniIban::make()` | `PK36SCBL0000001123456702`, `PK36 SCBL 0000 0011 2345 6702` (checksum verified) |
 | NTN | `ntn` | `Ntn::make()` | `1234567-8`, `12345678` |
 | Postal code | `pk_postal_code` | `PakistaniPostalCode::make()` | `74200`, `44000` |
@@ -194,7 +194,7 @@ php artisan vendor:publish --tag=pakistan-rules-translations
 | Data | Rule |
 | :--- | :--- |
 | **CNIC** | 13 digits, first digit 1–9. Dashes are optional, but if used they must be in both standard places (`XXXXX-XXXXXXX-X`). Spaces inside the number are rejected. |
-| **Mobile** | After removing spaces, dashes, brackets and dots: a `0`, `92`, `+92` or `0092` prefix, then `3` and nine more digits. Landlines are rejected. The number's network is not checked, because numbers can be ported between networks. |
+| **Mobile** | After removing spaces, dashes, brackets and dots: a `0`, `92`, `+92` or `0092` prefix (a trunk zero written in brackets after the country code, as in `+92 (0)300 1234567`, is dropped), then `3` and nine more digits. Landlines are rejected. The number's network is not checked, because numbers can be ported between networks. |
 | **IBAN** | `PK`, 2 check digits, a 4-letter bank code and 16 digits (24 characters). Spaces and lowercase are allowed. Check digits are verified with the ISO 13616 mod-97 algorithm, which catches typos. |
 | **NTN** | 7 digits and one more digit, with an optional dash: `1234567-8`. Only the format is checked; the last digit is not verified as a check digit. Use `Ntn::make()->orCnic()` to also accept a CNIC. |
 | **Postal code** | 5 digits, not starting with 0. |
@@ -221,7 +221,7 @@ No. These are format checks (plus the IBAN checksum), so they tell you the input
 
 ### Does the mobile rule check the network (Jazz, Zong, Telenor, Ufone)?
 
-No. Numbers can be ported between networks, so the rule only checks the format: a `0`, `92`, `+92` or `0092` prefix, then `3` and nine more digits. Landlines are rejected.
+No. Numbers can be ported between networks, so the rule only checks the format: a `0`, `92`, `+92` or `0092` prefix (a trunk zero written in brackets after the country code, as in `+92 (0)300 1234567`, is dropped), then `3` and nine more digits. Landlines are rejected.
 
 ### Is there a JavaScript version for frontend forms?
 

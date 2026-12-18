@@ -87,6 +87,9 @@ final class PakistanTest extends TestCase
             'country code without plus' => ['923001234567'],
             'international prefix' => ['00923001234567'],
             'brackets and dots' => ['(0300) 123.4567'],
+            'bracketed trunk zero' => ['+92 (0)300 1234567'],
+            'bracketed trunk zero, no spaces' => ['+92(0)3001234567'],
+            'bracketed trunk zero after 0092' => ['0092 (0) 300-1234567'],
         ];
     }
 
@@ -105,6 +108,7 @@ final class PakistanTest extends TestCase
             'too long' => ['030012345678'],
             'not a 3 after the prefix' => ['04001234567'],
             'other country' => ['+913001234567'],
+            'trunk zero after country code without brackets' => ['+9203001234567'],
             'letters' => ['0300-ABCDEFG'],
             'null' => [null],
             'integer loses leading zero' => [3001234567],
