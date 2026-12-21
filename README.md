@@ -155,14 +155,17 @@ Pakistan::isValidPostalCode($value);
 A common pattern is to normalise in the Form Request, so the database only ever sees one format:
 
 ```php
-protected function passedValidation(): void
+protected function prepareForValidation(): void
 {
     $this->merge([
-        'cnic'  => Pakistan::normalizeCnic($this->cnic),
-        'phone' => Pakistan::normalizeMobile($this->phone),
+        // Keep what the user typed when it is not valid, so the rule can report it.
+        'cnic'  => Pakistan::normalizeCnic($this->cnic) ?? $this->cnic,
+        'phone' => Pakistan::normalizeMobile($this->phone) ?? $this->phone,
     ]);
 }
 ```
+
+Do this in `prepareForValidation()`, not in `passedValidation()`: `$request->validated()` returns the data as it was when the rules ran, so a later `merge()` does not reach it. It also makes `unique:customers,cnic` compare the same format that is stored, so `35202-1234567-1` and `3520212345671` count as the same CNIC.
 
 ## Messages and Urdu translations
 
