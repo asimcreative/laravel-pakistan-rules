@@ -186,6 +186,20 @@ final class Pakistan
         return preg_match('/^\d{7}-?\d$/', trim((string) $value)) === 1;
     }
 
+    /** Returns the NTN as 1234567-8, or null when it is not valid. */
+    public static function formatNtn(mixed $value): ?string
+    {
+        $digits = self::normalizeNtn($value);
+
+        return $digits === null ? null : substr($digits, 0, 7).'-'.substr($digits, 7);
+    }
+
+    /** Returns the 8 NTN digits without the dash, or null when it is not valid. */
+    public static function normalizeNtn(mixed $value): ?string
+    {
+        return self::isValidNtn($value) ? self::digits((string) $value) : null;
+    }
+
     /** Pakistan Post codes are 5 digits, for example 74200 (Karachi) or 44000 (Islamabad). */
     public static function isValidPostalCode(mixed $value): bool
     {

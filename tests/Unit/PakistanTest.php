@@ -179,6 +179,21 @@ final class PakistanTest extends TestCase
         }
     }
 
+    public function test_it_formats_and_normalizes_ntns(): void
+    {
+        $this->assertSame('1234567-8', Pakistan::formatNtn('12345678'));
+        $this->assertSame('1234567-8', Pakistan::formatNtn(' 1234567-8 '));
+        $this->assertSame('0123456-7', Pakistan::formatNtn('01234567'));
+        $this->assertSame('12345678', Pakistan::normalizeNtn('1234567-8'));
+        $this->assertSame('12345678', Pakistan::normalizeNtn(12345678));
+
+        // A CNIC used as a tax number is not an NTN; use the CNIC helpers for it.
+        foreach (['123456-7', '35202-1234567-1', '', null, ['1234567-8']] as $invalid) {
+            $this->assertNull(Pakistan::formatNtn($invalid));
+            $this->assertNull(Pakistan::normalizeNtn($invalid));
+        }
+    }
+
     public function test_it_validates_postal_codes(): void
     {
         $this->assertTrue(Pakistan::isValidPostalCode('74200'));
