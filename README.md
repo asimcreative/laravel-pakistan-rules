@@ -24,7 +24,7 @@ $request->validate([
 - Mobile numbers in local or international form (`0300-1234567`, `+92 300 1234567`), with an option to require E.164
 - IBAN check digits verified with the ISO 13616 mod-97 algorithm, and an optional bank allowlist
 - NTN rule that can also accept a CNIC for individuals
-- Framework-free `Pakistan` helpers to normalise and format CNIC, mobile numbers and IBAN for storage
+- Framework-free `Pakistan` helpers to normalise and format CNIC, mobile numbers, IBAN and NTN for storage
 - Validation messages in English and Urdu that follow your app's locale
 - Nothing to configure; Laravel 12 and 13, PHP 8.2+
 
@@ -143,6 +143,10 @@ Pakistan::formatMobile('03001234567', Pakistan::MOBILE_INTERNATIONAL);   // "+92
 Pakistan::formatIban('pk36scbl0000001123456702');  // "PK36 SCBL 0000 0011 2345 6702"
 Pakistan::normalizeIban('PK36 SCBL 0000 0011 2345 6702'); // "PK36SCBL0000001123456702"
 Pakistan::ibanBankCode('PK36SCBL0000001123456702');       // "SCBL"
+
+// NTN
+Pakistan::formatNtn('12345678');              // "1234567-8"
+Pakistan::normalizeNtn('1234567-8');          // "12345678"
 
 // Plain checks
 Pakistan::isValidCnic($value);

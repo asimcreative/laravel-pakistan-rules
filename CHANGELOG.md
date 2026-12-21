@@ -6,6 +6,7 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ### Added
 - Mobile numbers written with the trunk zero in brackets after the country code, such as `+92 (0)300 1234567`, are now accepted and normalised to `+923001234567`. Before, they were rejected. Without brackets (`+9203001234567`) the number is still rejected.
+- `Pakistan::formatNtn()` (`1234567-8`) and `Pakistan::normalizeNtn()` (`12345678`). The `ntn` rule accepts both forms, but there was no helper to store them one way, as there is for CNICs, mobile numbers and IBANs.
 
 ### Fixed
 - README: the Form Request example normalised in `passedValidation()`, which does not change what `$request->validated()` returns, so the raw input was still stored. It now uses `prepareForValidation()`, which also makes a `unique` rule compare the stored format. A test runs the new example.
