@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace AsimCreative\PakistanRules\Tests\Feature;
 
+use AsimCreative\PakistanRules\Pakistan;
 use AsimCreative\PakistanRules\PakistanRulesServiceProvider;
 use AsimCreative\PakistanRules\Rules\Cnic;
 use AsimCreative\PakistanRules\Rules\Ntn;
 use AsimCreative\PakistanRules\Rules\PakistaniIban;
 use AsimCreative\PakistanRules\Rules\PakistaniMobile;
 use AsimCreative\PakistanRules\Rules\PakistaniPostalCode;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Validator;
 use Orchestra\Testbench\TestCase;
 
@@ -151,9 +153,42 @@ final class ValidationTest extends TestCase
         $this->assertSame(['The ntn must be a valid NTN or CNIC.'], $errors['ntn']);
     }
 
+    public function test_the_readme_form_request_validates_and_returns_normalised_values(): void
+    {
+        $this->app['router']->post('/customers', fn (StoreCustomerRequest $request) => $request->validated());
+
+        $this->postJson('/customers', ['cnic' => '35202-1234567-1', 'phone' => '0300 1234567'])
+            ->assertOk()
+            ->assertExactJson(['cnic' => '3520212345671', 'phone' => '+923001234567']);
+
+        $this->postJson('/customers', ['cnic' => '123', 'phone' => '+923001234567'])
+            ->assertJsonValidationErrors(['cnic' => 'must be a valid CNIC'])
+            ->assertJsonMissingValidationErrors('phone');
+    }
+
     public function test_nullable_fields_skip_validation(): void
     {
         $this->assertSame([], $this->errors(['phone' => null], ['phone' => ['nullable', PakistaniMobile::make()]]));
         $this->assertSame([], $this->errors(['phone' => null], ['phone' => 'nullable|pk_mobile']));
+    }
+}
+
+/** The Form Request pattern from the README. */
+final class StoreCustomerRequest extends FormRequest
+{
+    public function rules(): array
+    {
+        return [
+            'cnic' => ['required', 'cnic'],
+            'phone' => ['required', PakistaniMobile::make()],
+        ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'cnic' => Pakistan::normalizeCnic($this->cnic) ?? $this->cnic,
+            'phone' => Pakistan::normalizeMobile($this->phone) ?? $this->phone,
+        ]);
     }
 }
