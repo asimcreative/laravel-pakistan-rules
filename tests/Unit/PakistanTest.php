@@ -132,6 +132,16 @@ final class PakistanTest extends TestCase
         $this->assertTrue(Pakistan::isValidIban('pk36scbl0000001123456702'));
     }
 
+    public function test_it_accepts_letters_in_the_iban_account_part(): void
+    {
+        // PK2!n4!a16!c in the SWIFT IBAN registry: the account part is alphanumeric.
+        $this->assertTrue(Pakistan::isValidIban('PK42HABB0012ZX34567890AB'));
+        $this->assertTrue(Pakistan::isValidIban('pk42 habb 0012 zx34 5678 90ab'));
+        $this->assertSame('PK42 HABB 0012 ZX34 5678 90AB', Pakistan::formatIban('pk42habb0012zx34567890ab'));
+        $this->assertSame('PK42HABB0012ZX34567890AB', Pakistan::normalizeIban('PK42 HABB 0012 ZX34 5678 90AB'));
+        $this->assertSame('HABB', Pakistan::ibanBankCode('PK42HABB0012ZX34567890AB'));
+    }
+
     #[DataProvider('invalidIbans')]
     public function test_it_rejects_invalid_ibans(mixed $iban): void
     {
@@ -146,6 +156,9 @@ final class PakistanTest extends TestCase
             'other country' => ['GB82WEST12345698765432'],
             'too short' => ['PK36SCBL000000112345670'],
             'digits in bank code' => ['PK36SCB10000001123456702'],
+            'letters in the account part with wrong check digits' => ['PK43HABB0012ZX34567890AB'],
+            'changed letter in the account part' => ['PK42HABB0012ZY34567890AB'],
+            'punctuation in the account part' => ['PK36SCBL000000112345670_'],
             'null' => [null],
             'integer' => [123],
         ];

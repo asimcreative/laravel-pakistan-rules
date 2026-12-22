@@ -202,7 +202,7 @@ php artisan vendor:publish --tag=pakistan-rules-translations
 | :--- | :--- |
 | **CNIC** | 13 digits, first digit 1–9. Dashes are optional, but if used they must be in both standard places (`XXXXX-XXXXXXX-X`). Spaces inside the number are rejected. |
 | **Mobile** | After removing spaces, dashes, brackets and dots: a `0`, `92`, `+92` or `0092` prefix (a trunk zero written in brackets after the country code, as in `+92 (0)300 1234567`, is dropped), then `3` and nine more digits. Landlines are rejected. The number's network is not checked, because numbers can be ported between networks. |
-| **IBAN** | `PK`, 2 check digits, a 4-letter bank code and 16 digits (24 characters). Spaces and lowercase are allowed. Check digits are verified with the ISO 13616 mod-97 algorithm, which catches typos. |
+| **IBAN** | `PK`, 2 check digits, a 4-letter bank code and a 16-character account number of letters or digits (24 characters). Spaces and lowercase are allowed. Check digits are verified with the ISO 13616 mod-97 algorithm, which catches typos. |
 | **NTN** | 7 digits and one more digit, with an optional dash: `1234567-8`. Only the format is checked; the last digit is not verified as a check digit. Use `Ntn::make()->orCnic()` to also accept a CNIC. |
 | **Postal code** | 5 digits, not starting with 0. |
 
