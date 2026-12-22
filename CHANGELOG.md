@@ -2,6 +2,11 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- IBAN: the 16-character account part was accepted only as digits. The SWIFT IBAN registry defines Pakistani IBANs as `PK2!n4!a16!c`, so the account part may also contain letters, and a valid IBAN such as `PK42 HABB 0012 ZX34 5678 90AB` was rejected by `pk_iban`, `PakistaniIban` and `Pakistan::isValidIban()`. Letters are now accepted there; the mod-97 check is unchanged. Same change as in the `pakistan-validators` JavaScript package.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added

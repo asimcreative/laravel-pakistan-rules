@@ -127,15 +127,16 @@ final class Pakistan
     | IBAN
     |--------------------------------------------------------------------------
     | Pakistani IBANs are 24 characters: PK, 2 check digits, a 4-letter bank
-    | code and a 16-digit account number. The check digits are verified
-    | with the ISO 13616 mod-97 algorithm.
+    | code and a 16-character account number of letters or digits
+    | (PK2!n4!a16!c in the SWIFT IBAN registry). The check digits are
+    | verified with the ISO 13616 mod-97 algorithm.
     */
 
     public static function isValidIban(mixed $value): bool
     {
         $iban = self::compactIban($value);
 
-        if ($iban === null || preg_match('/^PK\d{2}[A-Z]{4}\d{16}$/', $iban) !== 1) {
+        if ($iban === null || preg_match('/^PK\d{2}[A-Z]{4}[A-Z0-9]{16}$/', $iban) !== 1) {
             return false;
         }
 
