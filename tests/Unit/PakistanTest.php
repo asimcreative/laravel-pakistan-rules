@@ -110,6 +110,10 @@ final class PakistanTest extends TestCase
             'other country' => ['+913001234567'],
             'trunk zero after country code without brackets' => ['+9203001234567'],
             'letters' => ['0300-ABCDEFG'],
+            'unbalanced closing bracket' => ['0300-1234567)'],
+            'unbalanced opening bracket' => ['(0300 1234567'],
+            'nested brackets' => ['((0300)) 1234567'],
+            'empty brackets' => ['() 0300-1234567'],
             'null' => [null],
             'integer loses leading zero' => [3001234567],
         ];

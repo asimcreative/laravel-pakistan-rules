@@ -84,6 +84,12 @@ final class Pakistan
 
         $compact = preg_replace('/[\s\-.]+/', '', trim((string) $value));
 
+        // Brackets must come in non-empty, non-nested pairs, as in
+        // "(0300) 1234567". A stray "(" or ")" means the number was mistyped.
+        if (preg_match('/^[^()]*(?:\([^()]+\)[^()]*)*$/', (string) $compact) !== 1) {
+            return null;
+        }
+
         // "+92 (0)300 1234567": the bracketed trunk zero is dropped when
         // dialling from abroad, so remove it after a country code.
         $compact = preg_replace('/^(\+92|0092|92)\(0\)/', '$1', (string) $compact);
