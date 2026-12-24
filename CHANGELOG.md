@@ -2,7 +2,7 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## [1.2.0] - 2026-12-24
 
 ### Added
 - Digits typed on an Urdu or Arabic keyboard are accepted. Urdu/Persian digits (`۰`–`۹`, U+06F0–U+06F9) and Eastern Arabic digits (`٠`–`٩`, U+0660–U+0669) are read as `0`–`9` by every rule and `Pakistan` helper, and the normalise and format helpers return plain `0`–`9`. Before, a valid CNIC such as `۳۵۲۰۲-۱۲۳۴۵۶۷-۱` or a mobile number such as `۰۳۰۰-۱۲۳۴۵۶۷` was rejected. The format rules themselves are unchanged.
