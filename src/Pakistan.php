@@ -26,11 +26,9 @@ final class Pakistan
 
     public static function isValidCnic(mixed $value): bool
     {
-        if (! self::isScalarString($value)) {
-            return false;
-        }
+        $input = self::input($value);
 
-        return preg_match('/^[1-9]\d{4}(-?)\d{7}\1\d$/', trim((string) $value)) === 1;
+        return $input !== null && preg_match('/^[1-9]\d{4}(-?)\d{7}\1\d$/', trim($input)) === 1;
     }
 
     /** Returns the CNIC as XXXXX-XXXXXXX-X, or null when it is not valid. */
@@ -40,7 +38,7 @@ final class Pakistan
             return null;
         }
 
-        $digits = self::digits((string) $value);
+        $digits = self::digits((string) self::input($value));
 
         return substr($digits, 0, 5).'-'.substr($digits, 5, 7).'-'.substr($digits, 12, 1);
     }
@@ -48,7 +46,7 @@ final class Pakistan
     /** Returns the 13 CNIC digits without dashes, or null when it is not valid. */
     public static function normalizeCnic(mixed $value): ?string
     {
-        return self::isValidCnic($value) ? self::digits((string) $value) : null;
+        return self::isValidCnic($value) ? self::digits((string) self::input($value)) : null;
     }
 
     /**
@@ -78,11 +76,13 @@ final class Pakistan
     /** Returns the number in E.164 form (+923001234567), or null when it is not valid. */
     public static function normalizeMobile(mixed $value): ?string
     {
-        if (! self::isScalarString($value)) {
+        $input = self::input($value);
+
+        if ($input === null) {
             return null;
         }
 
-        $compact = preg_replace('/[\s\-.]+/', '', trim((string) $value));
+        $compact = preg_replace('/[\s\-.]+/', '', trim($input));
 
         // Brackets must come in non-empty, non-nested pairs, as in
         // "(0300) 1234567". A stray "(" or ")" means the number was mistyped.
@@ -186,11 +186,9 @@ final class Pakistan
      */
     public static function isValidNtn(mixed $value): bool
     {
-        if (! self::isScalarString($value)) {
-            return false;
-        }
+        $input = self::input($value);
 
-        return preg_match('/^\d{7}-?\d$/', trim((string) $value)) === 1;
+        return $input !== null && preg_match('/^\d{7}-?\d$/', trim($input)) === 1;
     }
 
     /** Returns the NTN as 1234567-8, or null when it is not valid. */
@@ -204,17 +202,15 @@ final class Pakistan
     /** Returns the 8 NTN digits without the dash, or null when it is not valid. */
     public static function normalizeNtn(mixed $value): ?string
     {
-        return self::isValidNtn($value) ? self::digits((string) $value) : null;
+        return self::isValidNtn($value) ? self::digits((string) self::input($value)) : null;
     }
 
     /** Pakistan Post codes are 5 digits, for example 74200 (Karachi) or 44000 (Islamabad). */
     public static function isValidPostalCode(mixed $value): bool
     {
-        if (! self::isScalarString($value)) {
-            return false;
-        }
+        $input = self::input($value);
 
-        return preg_match('/^[1-9]\d{4}$/', trim((string) $value)) === 1;
+        return $input !== null && preg_match('/^[1-9]\d{4}$/', trim($input)) === 1;
     }
 
     /*
@@ -223,9 +219,26 @@ final class Pakistan
     |--------------------------------------------------------------------------
     */
 
-    private static function isScalarString(mixed $value): bool
+    /** Eastern Arabic (U+0660-U+0669) and Urdu/Persian (U+06F0-U+06F9) digits, as typed on Arabic and Urdu keyboards. */
+    private const LOCAL_DIGITS = [
+        '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+        '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+        '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+    ];
+
+    /**
+     * Returns strings and integers as a string with Arabic and Urdu digits
+     * turned into 0-9, so a number typed on an Urdu keyboard is checked like
+     * any other. Returns null for every other type.
+     */
+    private static function input(mixed $value): ?string
     {
-        return is_string($value) || is_int($value);
+        if (! is_string($value) && ! is_int($value)) {
+            return null;
+        }
+
+        return strtr((string) $value, self::LOCAL_DIGITS);
     }
 
     private static function digits(string $value): string
@@ -239,7 +252,7 @@ final class Pakistan
             return null;
         }
 
-        return strtoupper((string) preg_replace('/\s+/', '', $value));
+        return strtoupper((string) preg_replace('/\s+/', '', strtr($value, self::LOCAL_DIGITS)));
     }
 
     /** ISO 13616 mod-97, computed in chunks so it never overflows an integer. */

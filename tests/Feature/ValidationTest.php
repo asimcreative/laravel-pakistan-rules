@@ -93,6 +93,23 @@ final class ValidationTest extends TestCase
         $this->assertStringContainsString('5-digit postal code', $errors['postal_code'][0]);
     }
 
+    public function test_rules_accept_numbers_typed_with_urdu_digits(): void
+    {
+        $this->assertSame([], $this->errors([
+            'cnic' => '۳۵۲۰۲-۱۲۳۴۵۶۷-۱',
+            'phone' => '۰۳۰۰-۱۲۳۴۵۶۷',
+            'ntn' => '۱۲۳۴۵۶۷-۸',
+            'tax_number' => '۳۵۲۰۲۱۲۳۴۵۶۷۱',
+            'postal_code' => '۷۴۲۰۰',
+        ], [
+            'cnic' => ['required', 'cnic'],
+            'phone' => ['required', 'pk_mobile'],
+            'ntn' => ['required', Ntn::make()],
+            'tax_number' => ['required', Ntn::make()->orCnic()],
+            'postal_code' => ['required', 'pk_postal_code'],
+        ]));
+    }
+
     public function test_string_rules_use_custom_attribute_names(): void
     {
         $errors = Validator::make(['cnic' => 'x'], ['cnic' => 'cnic'], [], ['cnic' => 'CNIC number'])
