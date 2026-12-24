@@ -220,4 +220,36 @@ final class PakistanTest extends TestCase
         $this->assertFalse(Pakistan::isValidPostalCode('04200'));
         $this->assertFalse(Pakistan::isValidPostalCode('74A00'));
     }
+
+    // ------------------------------------------------- Urdu and Arabic digits
+
+    public function test_it_accepts_urdu_and_arabic_keyboard_digits(): void
+    {
+        // Urdu/Persian digits (U+06F0-U+06F9)
+        $this->assertSame('35202-1234567-1', Pakistan::formatCnic('۳۵۲۰۲-۱۲۳۴۵۶۷-۱'));
+        $this->assertSame('3520212345671', Pakistan::normalizeCnic('۳۵۲۰۲۱۲۳۴۵۶۷۱'));
+        $this->assertSame('female', Pakistan::cnicGender('۳۵۲۰۲-۱۲۳۴۵۶۷-۴'));
+        $this->assertSame('+923001234567', Pakistan::normalizeMobile('۰۳۰۰-۱۲۳۴۵۶۷'));
+        $this->assertSame('0300-1234567', Pakistan::formatMobile('+۹۲ ۳۰۰ ۱۲۳۴۵۶۷', Pakistan::MOBILE_LOCAL));
+        $this->assertSame('1234567-8', Pakistan::formatNtn('۱۲۳۴۵۶۷۸'));
+        $this->assertTrue(Pakistan::isValidPostalCode('۷۴۲۰۰'));
+        $this->assertSame('PK36SCBL0000001123456702', Pakistan::normalizeIban('PK۳۶ SCBL ۰۰۰۰ ۰۰۱۱ ۲۳۴۵ ۶۷۰۲'));
+
+        // Eastern Arabic digits (U+0660-U+0669)
+        $this->assertSame('3520212345671', Pakistan::normalizeCnic('٣٥٢٠٢-١٢٣٤٥٦٧-١'));
+        $this->assertSame('+923001234567', Pakistan::normalizeMobile('٠٣٠٠١٢٣٤٥٦٧'));
+
+        // Mixed with ASCII digits is the same number
+        $this->assertSame('3520212345671', Pakistan::normalizeCnic('35202-۱۲۳۴۵۶۷-1'));
+    }
+
+    public function test_urdu_digits_still_follow_the_format_rules(): void
+    {
+        $this->assertFalse(Pakistan::isValidCnic('۳۵۲۰۲-۱۲۳۴۵۶-۱'));      // 12 digits
+        $this->assertFalse(Pakistan::isValidCnic('۰۵۲۰۲-۱۲۳۴۵۶۷-۱'));     // starts with zero
+        $this->assertFalse(Pakistan::isValidMobile('۰۲۱-۳۴۵۶۷۸۹۰'));       // landline
+        $this->assertFalse(Pakistan::isValidNtn('۱۲۳۴۵۶-۷'));
+        $this->assertFalse(Pakistan::isValidPostalCode('۰۴۲۰۰'));
+        $this->assertFalse(Pakistan::isValidIban('PK۳۷SCBL0000001123456702')); // wrong check digits
+    }
 }
