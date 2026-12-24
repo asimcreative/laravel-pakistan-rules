@@ -7,6 +7,10 @@ All notable changes to this package are documented here. The format follows [Kee
 ### Added
 - Digits typed on an Urdu or Arabic keyboard are accepted. Urdu/Persian digits (`۰`–`۹`, U+06F0–U+06F9) and Eastern Arabic digits (`٠`–`٩`, U+0660–U+0669) are read as `0`–`9` by every rule and `Pakistan` helper, and the normalise and format helpers return plain `0`–`9`. Before, a valid CNIC such as `۳۵۲۰۲-۱۲۳۴۵۶۷-۱` or a mobile number such as `۰۳۰۰-۱۲۳۴۵۶۷` was rejected. The format rules themselves are unchanged.
 
+### Changed
+- The `ntn_or_cnic` message (from `Ntn::make()->orCnic()`) now gives an example of both accepted formats, like every other message: "The :attribute must be a valid NTN, for example 1234567-8, or CNIC, for example 35202-1234567-1." The Urdu message changed the same way. Apps that published the translations keep their own text.
+- README: a note that `unique` only works on a table whose existing rows are already normalised, with a batch command to normalise them.
+
 ### Fixed
 - IBAN: the 16-character account part was accepted only as digits. The SWIFT IBAN registry defines Pakistani IBANs as `PK2!n4!a16!c`, so the account part may also contain letters, and a valid IBAN such as `PK42 HABB 0012 ZX34 5678 90AB` was rejected by `pk_iban`, `PakistaniIban` and `Pakistan::isValidIban()`. Letters are now accepted there; the mod-97 check is unchanged. Same change as in the `pakistan-validators` JavaScript package.
 - Mobile: unbalanced brackets were accepted, so `0300-1234567)` or `(0300 1234567` passed `pk_mobile`, `PakistaniMobile` and `Pakistan::isValidMobile()`. Brackets must now come in non-empty, non-nested pairs, as in `(0300) 1234567` or `+92 (0)300 1234567`. Same change as in the `pakistan-validators` JavaScript package.

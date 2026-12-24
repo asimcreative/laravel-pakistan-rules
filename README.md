@@ -171,6 +171,24 @@ protected function prepareForValidation(): void
 
 Do this in `prepareForValidation()`, not in `passedValidation()`: `$request->validated()` returns the data as it was when the rules ran, so a later `merge()` does not reach it. It also makes `unique:customers,cnic` compare the same format that is stored, so `35202-1234567-1` and `3520212345671` count as the same CNIC.
 
+If the table already holds CNICs or phone numbers in other formats, normalise those rows once before you rely on `unique`. Otherwise the new, normalised value is compared with old rows stored as typed, and a duplicate can get through. A one-off command or migration can do it in batches:
+
+```php
+use App\Models\Customer;
+use AsimCreative\PakistanRules\Pakistan;
+
+Customer::query()->chunkById(500, function ($customers) {
+    foreach ($customers as $customer) {
+        $customer->update([
+            'cnic'  => Pakistan::normalizeCnic($customer->cnic) ?? $customer->cnic,
+            'phone' => Pakistan::normalizeMobile($customer->phone) ?? $customer->phone,
+        ]);
+    }
+});
+```
+
+If two rows turn out to hold the same CNIC, a unique index on the column makes that update fail. Find and merge those rows first.
+
 ## Messages and Urdu translations
 
 Messages ship in English (`en`) and Urdu (`ur`) and follow your app's locale:

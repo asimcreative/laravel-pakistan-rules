@@ -167,7 +167,7 @@ final class ValidationTest extends TestCase
         $this->assertSame(['The ntn must be a valid NTN, for example 1234567-8.'], $errors['ntn']);
 
         $errors = $this->errors(['ntn' => 'x'], ['ntn' => [Ntn::make()->orCnic()]]);
-        $this->assertSame(['The ntn must be a valid NTN or CNIC.'], $errors['ntn']);
+        $this->assertSame(['The ntn must be a valid NTN, for example 1234567-8, or CNIC, for example 35202-1234567-1.'], $errors['ntn']);
     }
 
     public function test_the_readme_form_request_validates_and_returns_normalised_values(): void
