@@ -228,9 +228,19 @@ final class Pakistan
     ];
 
     /**
+     * Invisible formatting characters that copy and paste carries along,
+     * mostly from right-to-left text such as Urdu: zero-width space, joiners
+     * and direction marks (U+200B-U+200F), embeddings and overrides
+     * (U+202A-U+202E), the word joiner (U+2060), isolates (U+2066-U+2069),
+     * the Arabic letter mark (U+061C) and the byte order mark (U+FEFF).
+     */
+    private const INVISIBLE = '/[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}\x{2066}-\x{2069}\x{061C}\x{FEFF}]/u';
+
+    /**
      * Returns strings and integers as a string with Arabic and Urdu digits
-     * turned into 0-9, so a number typed on an Urdu keyboard is checked like
-     * any other. Returns null for every other type.
+     * turned into 0-9 and invisible formatting characters removed, so a
+     * number typed on an Urdu keyboard or pasted from Urdu text is checked
+     * like any other. Returns null for every other type.
      */
     private static function input(mixed $value): ?string
     {
@@ -238,7 +248,14 @@ final class Pakistan
             return null;
         }
 
-        return strtr((string) $value, self::LOCAL_DIGITS);
+        return self::clean((string) $value);
+    }
+
+    private static function clean(string $value): string
+    {
+        // preg_replace() returns null for invalid UTF-8; such input then
+        // fails the format checks unchanged.
+        return strtr(preg_replace(self::INVISIBLE, '', $value) ?? $value, self::LOCAL_DIGITS);
     }
 
     private static function digits(string $value): string
@@ -252,7 +269,7 @@ final class Pakistan
             return null;
         }
 
-        return strtoupper((string) preg_replace('/\s+/', '', strtr($value, self::LOCAL_DIGITS)));
+        return strtoupper((string) preg_replace('/\s+/', '', self::clean($value)));
     }
 
     /** ISO 13616 mod-97, computed in chunks so it never overflows an integer. */
