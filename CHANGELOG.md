@@ -2,7 +2,7 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## [1.2.1] - 2026-12-28
 
 ### Fixed
 - A valid number pasted with invisible formatting characters was rejected. Copy and paste from WhatsApp or Urdu text often wraps a number in direction marks or embeddings (for example U+202A ... U+202C or U+200E), and the BOM or a zero-width space can end up inside it. Every rule and `Pakistan` helper now removes U+200B to U+200F, U+202A to U+202E, U+2060, U+2066 to U+2069, U+061C and U+FEFF wherever they appear, before the format checks. A number that is wrong without them is still rejected. Raised by a reader on dev.to.
