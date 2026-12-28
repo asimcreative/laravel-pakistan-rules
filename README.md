@@ -224,7 +224,7 @@ php artisan vendor:publish --tag=pakistan-rules-translations
 | **NTN** | 7 digits and one more digit, with an optional dash: `1234567-8`. Only the format is checked; the last digit is not verified as a check digit. Use `Ntn::make()->orCnic()` to also accept a CNIC. |
 | **Postal code** | 5 digits, not starting with 0. |
 
-Digits typed on an Urdu or Arabic keyboard (`۰`–`۹` and `٠`–`٩`) are read as `0`–`9` by every rule and helper, so `۳۵۲۰۲-۱۲۳۴۵۶۷-۱` is a valid CNIC and `Pakistan::normalizeCnic()` returns `3520212345671`.
+Digits typed on an Urdu or Arabic keyboard (`۰`–`۹` and `٠`–`٩`) are read as `0`–`9` by every rule and helper, so `۳۵۲۰۲-۱۲۳۴۵۶۷-۱` is a valid CNIC and `Pakistan::normalizeCnic()` returns `3520212345671`. Invisible formatting characters that copy and paste carries along, such as the direction marks WhatsApp and Urdu text put around a number (U+200B to U+200F, U+202A to U+202E, U+2060, U+2066 to U+2069, U+061C and U+FEFF), are removed wherever they appear.
 
 These are **format** checks. They tell you the input is well-formed, not that the CNIC, account or tax number exists. Use NADRA, your bank or FBR services when you need that.
 

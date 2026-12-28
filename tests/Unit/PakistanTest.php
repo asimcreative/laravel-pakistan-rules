@@ -243,6 +243,34 @@ final class PakistanTest extends TestCase
         $this->assertSame('3520212345671', Pakistan::normalizeCnic('35202-۱۲۳۴۵۶۷-1'));
     }
 
+    public function test_a_mobile_number_can_mix_ascii_and_urdu_digits(): void
+    {
+        $this->assertSame('+923001234567', Pakistan::normalizeMobile('0300-۱۲۳۴567'));
+        $this->assertSame('+923001234567', Pakistan::normalizeMobile('+92 ۳00 1234۵۶۷'));
+    }
+
+    public function test_it_ignores_invisible_marks_pasted_with_a_number(): void
+    {
+        // WhatsApp and Urdu text wrap numbers in direction marks and embeddings.
+        $this->assertSame('+923001234567', Pakistan::normalizeMobile("\u{202A}+92 300 1234567\u{202C}"));
+        $this->assertSame('+923001234567', Pakistan::normalizeMobile("\u{200E}0300-1234567\u{200E}"));
+        $this->assertSame('+923001234567', Pakistan::normalizeMobile("\u{2066}۰۳۰۰-۱۲۳۴۵۶۷\u{2069}"));
+        $this->assertSame('3520212345671', Pakistan::normalizeCnic("35202-1234567-1\u{200F}"));
+        $this->assertSame('3520212345671', Pakistan::normalizeCnic("\u{FEFF}3520212345671"));
+        $this->assertSame('3520212345671', Pakistan::normalizeCnic("35202\u{061C}-1234567\u{200B}-1"));
+        $this->assertSame('1234567-8', Pakistan::formatNtn("\u{200F}1234567-8"));
+        $this->assertTrue(Pakistan::isValidPostalCode("\u{200E}74200"));
+        $this->assertSame('PK36SCBL0000001123456702', Pakistan::normalizeIban("\u{202A}PK36 SCBL 0000 0011 2345 6702\u{202C}"));
+    }
+
+    public function test_invisible_marks_do_not_rescue_an_invalid_number(): void
+    {
+        $this->assertFalse(Pakistan::isValidCnic("\u{200F}35202-123456-1"));   // 12 digits
+        $this->assertFalse(Pakistan::isValidMobile("\u{202A}021-34567890\u{202C}")); // landline
+        $this->assertFalse(Pakistan::isValidMobile("\u{200E}"));
+        $this->assertFalse(Pakistan::isValidMobile("\xff0300-1234567"));        // invalid UTF-8
+    }
+
     public function test_urdu_digits_still_follow_the_format_rules(): void
     {
         $this->assertFalse(Pakistan::isValidCnic('۳۵۲۰۲-۱۲۳۴۵۶-۱'));      // 12 digits
