@@ -236,10 +236,13 @@ final class Pakistan
      */
     private const INVISIBLE = '/[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}\x{2066}-\x{2069}\x{061C}\x{FEFF}]/u';
 
+    /** Non-breaking, narrow, thin, ideographic and every other Unicode space separator. */
+    private const UNICODE_SPACE = '/\p{Zs}/u';
+
     /**
      * Returns strings and integers as a string with Arabic and Urdu digits
-     * turned into 0-9 and invisible formatting characters removed, so a
-     * number typed on an Urdu keyboard or pasted from Urdu text is checked
+     * turned into 0-9, invisible formatting characters removed and Unicode
+     * spaces turned into plain spaces, so a number typed on an Urdu keyboard or pasted from Urdu text is checked
      * like any other. Returns null for every other type.
      */
     private static function input(mixed $value): ?string
@@ -255,7 +258,9 @@ final class Pakistan
     {
         // preg_replace() returns null for invalid UTF-8; such input then
         // fails the format checks unchanged.
-        return strtr(preg_replace(self::INVISIBLE, '', $value) ?? $value, self::LOCAL_DIGITS);
+        $value = preg_replace([self::INVISIBLE, self::UNICODE_SPACE], ['', ' '], $value) ?? $value;
+
+        return strtr($value, self::LOCAL_DIGITS);
     }
 
     private static function digits(string $value): string
