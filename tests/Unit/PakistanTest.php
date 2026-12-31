@@ -263,6 +263,21 @@ final class PakistanTest extends TestCase
         $this->assertSame('PK36SCBL0000001123456702', Pakistan::normalizeIban("\u{202A}PK36 SCBL 0000 0011 2345 6702\u{202C}"));
     }
 
+    public function test_it_reads_non_breaking_and_other_unicode_spaces_as_spaces(): void
+    {
+        // Web pages, Word and contact apps often use these instead of a plain space.
+        $this->assertSame('+923001234567', Pakistan::normalizeMobile("+92\u{00A0}300\u{00A0}1234567"));
+        $this->assertSame('+923001234567', Pakistan::normalizeMobile("0300\u{202F}1234567"));
+        $this->assertSame('+923001234567', Pakistan::normalizeMobile("+92\u{2009}300\u{3000}1234567"));
+        $this->assertSame('PK36SCBL0000001123456702', Pakistan::normalizeIban("PK36\u{00A0}SCBL\u{00A0}0000\u{00A0}0011\u{00A0}2345\u{00A0}6702"));
+        $this->assertSame('3520212345671', Pakistan::normalizeCnic("\u{00A0}35202-1234567-1\u{00A0}"));
+        $this->assertSame('1234567-8', Pakistan::formatNtn("1234567-8\u{00A0}"));
+        $this->assertTrue(Pakistan::isValidPostalCode("74200\u{00A0}"));
+
+        // A space inside a CNIC is still rejected, whichever kind it is.
+        $this->assertFalse(Pakistan::isValidCnic("35202\u{00A0}1234567\u{00A0}1"));
+    }
+
     public function test_invisible_marks_do_not_rescue_an_invalid_number(): void
     {
         $this->assertFalse(Pakistan::isValidCnic("\u{200F}35202-123456-1"));   // 12 digits

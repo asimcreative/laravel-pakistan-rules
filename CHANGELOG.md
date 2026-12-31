@@ -2,6 +2,11 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- A valid number containing a non-breaking space or another Unicode space (U+00A0, U+202F, U+2009, U+3000 and the rest of the space separator category), as copied from web pages, Word or contact apps, was rejected. Every rule and `Pakistan` helper now reads these as a plain space. The format rules are unchanged, so a space inside a CNIC is still rejected.
+
 ## [1.2.1] - 2026-12-28
 
 ### Fixed
